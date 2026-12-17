@@ -38,11 +38,19 @@ import type {
 // absent so esbuild produces an Ogma-free bundle (widget_core.js).
 declare const Ogma: typeof import("@linkurious/ogma").Ogma;
 
-const render: Render<WidgetModel> = ({ model, el }) => {
+const render: Render<WidgetModel> = ({ model, el: host }) => {
     const typedModel = model as OgmaModel;
+
+    // Render into our own element: ipywidgets' Layout view owns the host's
+    // inline width/height/overflow and clears them when unset.
+    const el = document.createElement("div");
+    host.appendChild(el);
 
     // Set container size for visualization
     el.style.width = "100%";
+    // Tooltips are absolutely positioned inside the container: clip them
+    // rather than letting a large one add scrollbars to the widget.
+    el.style.overflow = "hidden";
     const applyHeight = (): void => {
         const height = `${typedModel.get("height") ?? 700}px`;
         el.style.height = height;
@@ -66,6 +74,7 @@ const render: Render<WidgetModel> = ({ model, el }) => {
     font: 12px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
     max-width: 320px;
     word-break: break-word;
+    overflow: hidden;
     pointer-events: none;
 }
 .ogma-jupyter-tooltip:empty { display: none; }
@@ -77,6 +86,7 @@ const render: Render<WidgetModel> = ({ model, el }) => {
     color: inherit;
     font: 11px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
     white-space: pre-wrap;
+    overflow: hidden;
 }
 `;
         document.head.appendChild(style);
@@ -391,6 +401,7 @@ const render: Render<WidgetModel> = ({ model, el }) => {
         resizeObserver.disconnect();
         eventBridge.destroy();
         ogma.destroy();
+        el.remove();
     };
 };
 

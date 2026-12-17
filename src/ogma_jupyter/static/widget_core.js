@@ -505,9 +505,12 @@ function createEventBridge(ogma, model) {
 }
 
 // js/src/index.ts
-var render = ({ model, el }) => {
+var render = ({ model, el: host }) => {
   const typedModel = model;
+  const el = document.createElement("div");
+  host.appendChild(el);
   el.style.width = "100%";
+  el.style.overflow = "hidden";
   const applyHeight = () => {
     const height = `${typedModel.get("height") ?? 700}px`;
     el.style.height = height;
@@ -527,6 +530,7 @@ var render = ({ model, el }) => {
     font: 12px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
     max-width: 320px;
     word-break: break-word;
+    overflow: hidden;
     pointer-events: none;
 }
 .ogma-jupyter-tooltip:empty { display: none; }
@@ -538,6 +542,7 @@ var render = ({ model, el }) => {
     color: inherit;
     font: 11px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
     white-space: pre-wrap;
+    overflow: hidden;
 }
 `;
     document.head.appendChild(style);
@@ -766,6 +771,7 @@ var render = ({ model, el }) => {
     resizeObserver.disconnect();
     eventBridge.destroy();
     ogma.destroy();
+    el.remove();
   };
 };
 var src_default = { render };
