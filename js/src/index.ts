@@ -68,6 +68,7 @@ const render: Render<WidgetModel> = ({ model, el }) => {
     word-break: break-word;
     pointer-events: none;
 }
+.ogma-jupyter-tooltip:empty { display: none; }
 .ogma-jupyter-tooltip b { color: #ffd166; }
 .ogma-jupyter-tooltip pre {
     margin: 4px 0 0;
@@ -313,13 +314,8 @@ const render: Render<WidgetModel> = ({ model, el }) => {
                 | boolean
                 | string
                 | null;
-            if (!spec) {
-                // Ogma draws its (styled) box even for "", and a handler
-                // cannot be unregistered: return an invisible element instead.
-                const hidden = document.createElement("div");
-                hidden.style.display = "none";
-                return hidden as unknown as string;
-            }
+            // Ogma still renders "" (hidden by the :empty CSS rule above).
+            if (!spec) return "";
             const data = (node.getData() ?? {}) as Record<string, unknown>;
             const ctx = { id: node.getId(), ...data };
             if (spec === true) {

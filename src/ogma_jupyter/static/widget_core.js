@@ -529,6 +529,7 @@ var render = ({ model, el }) => {
     word-break: break-word;
     pointer-events: none;
 }
+.ogma-jupyter-tooltip:empty { display: none; }
 .ogma-jupyter-tooltip b { color: #ffd166; }
 .ogma-jupyter-tooltip pre {
     margin: 4px 0 0;
@@ -703,11 +704,7 @@ var render = ({ model, el }) => {
   ogma.tools.tooltip.onNodeHover(
     (node) => {
       const spec = typedModel.get("node_tooltip");
-      if (!spec) {
-        const hidden = document.createElement("div");
-        hidden.style.display = "none";
-        return hidden;
-      }
+      if (!spec) return "";
       const data = node.getData() ?? {};
       const ctx = { id: node.getId(), ...data };
       if (spec === true) {
