@@ -703,7 +703,11 @@ var render = ({ model, el }) => {
   ogma.tools.tooltip.onNodeHover(
     (node) => {
       const spec = typedModel.get("node_tooltip");
-      if (!spec) return "";
+      if (!spec) {
+        const hidden = document.createElement("div");
+        hidden.style.display = "none";
+        return hidden;
+      }
       const data = node.getData() ?? {};
       const ctx = { id: node.getId(), ...data };
       if (spec === true) {
